@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # tests/run.sh [folder holding pfQuest and pfQuest-turtle]: the store against real Lua 5.0.3, with the
-# address and undefined behaviour checkers on, and once as the 32-bit code that ships (under Wine).
+# address and undefined behaviour checkers on, and once as the 32-bit code that ships, where there is a Wine to run it.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir -p build/host build/win
@@ -19,11 +19,17 @@ build() { # <folder> <gcc> <g++> <flags> <link flags>
 }
 build build/host gcc g++ "-g -fsanitize=address,undefined -fno-sanitize=alignment" "-lm" &
 host=$!
+if command -v wine >/dev/null; then
 build build/win i686-w64-mingw32-gcc i686-w64-mingw32-g++ "-msse2 -mfpmath=sse -mstackrealign" "-static" &
-wait $!; wait $host
+wait $!
+fi
+wait $host
 ASAN_OPTIONS=detect_leaks=1 build/host/test.exe "$@" > build/host/out 2>&1 & host=$!
+win=
+if command -v wine >/dev/null; then
 WINEDEBUG=-all WINEPREFIX="$PWD/build/wine" WINEDLLOVERRIDES="mscoree,mshtml,winex11.drv,winewayland.drv=" wine build/win/test.exe "$@" > build/win/out 2>&1 & win=$!
+fi
 ok=0
 wait $host || ok=1; echo "== 64-bit, checked"; tail -25 build/host/out
-wait $win || ok=1; echo "== 32-bit"; tail -25 build/win/out
+if [ -n "$win" ]; then wait $win || ok=1; echo "== 32-bit"; tail -25 build/win/out; else echo "== 32-bit: no Wine, not run"; fi
 exit $ok

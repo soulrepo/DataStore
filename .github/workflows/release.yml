@@ -1,0 +1,22 @@
+# A tag v* builds the DLL, runs the tests and publishes a release with it.
+name: release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - run: pacman -Syu --noconfirm --needed base-devel git github-cli mingw-w64-gcc
+      - uses: actions/checkout@v4
+      - run: ./build.sh
+      - run: tests/run.sh
+      - run: |
+          cd build && sha256sum DataStore.dll | tee DataStore.dll.sha256
+          gh release create "$GITHUB_REF_NAME" DataStore.dll DataStore.dll.sha256 --title "DataStore $GITHUB_REF_NAME" --notes-file ../RELEASE.md
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}

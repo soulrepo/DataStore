@@ -4,13 +4,15 @@ A DLL that lets an addon keep a large, constant database out of Lua memory, in t
 WoW.exe (build 5875 and clients built on it). It gives addons the same `DataStore` functions as the
 `benilla-datastore` mod does in benilla-octo, so an addon made for one works in the other.
 
-Made for the pfQuest and pfQuest-turtle forks that list their data files for it. Install both
+Made for the [pfQuest](https://github.com/soulrepo/pfQuest) and
+[pfQuest-turtle](https://github.com/soulrepo/pfQuest-turtle) forks that list their data files for it. Install both
 together. Lua memory in the world, with only these addons: 149.5 MB with the original pfQuest,
 112.7 with the forks alone, 51.3 with the forks and this DLL, which holds 9.8 MB itself.
 
 ## Install
 
-Needs [VanillaFixes](https://github.com/hannesmann/vanillafixes). Put `DataStore.dll` next to
+Needs [VanillaFixes](https://github.com/hannesmann/vanillafixes). Put `DataStore.dll` from the
+[latest release](https://github.com/soulrepo/DataStore/releases/latest) next to
 `WoW.exe` and add a line `DataStore.dll` to `dlls.txt`. VanillaFixes asks once whether to load it.
 
 `DataStore.log`, next to the DLL, says "DataStore 1 on" and names each file it holds, or why it left
@@ -58,7 +60,9 @@ A server may have rules about DLLs: check them first.
 ## Build and test
 
     ./build.sh                  # MinGW, 32-bit: build/DataStore.dll
-    tests/run.sh [AddOns]       # against real Lua 5.0.3, 64-bit with sanitizers and 32-bit in Wine
+    tests/run.sh [AddOns]       # against real Lua 5.0.3, 64-bit with sanitizers and 32-bit in Wine, if installed
 
 With a folder that holds pfQuest and pfQuest-turtle the tests also compare each of their records
 with Lua's own.
+
+A pushed tag `v*` builds and tests the DLL on GitHub and publishes it as a release.
