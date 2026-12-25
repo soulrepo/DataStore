@@ -66,3 +66,7 @@ With a folder that holds pfQuest and pfQuest-turtle the tests also compare each 
 with Lua's own.
 
 A pushed tag `v*` builds and tests the DLL on GitHub and publishes it as a release.
+
+## Licence
+
+MIT, see `LICENSE`.
